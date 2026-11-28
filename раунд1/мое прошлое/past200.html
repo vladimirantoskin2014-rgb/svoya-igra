@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моё прошлое 200</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(to bottom, #ebedf2, #ffbfda);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Oswald', sans-serif;
+            padding: 20px;
+        }
+        .game-container {
+            background: rgba(246, 247, 251, 0.62);
+            backdrop-filter: blur(12px);
+            border-radius: 53px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(120, 60, 100, 0.38), inset 0 0 40px rgb(255 105 180 / 18%);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 3px 2px 0 #d2528f;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+        .team-select { margin: 20px 0; }
+        .team-select label {
+            font-size: 1.4rem; color: #43283b; text-transform: uppercase; font-weight: 700;
+            display: block; margin-bottom: 15px;
+        }
+        .team-options { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .team-option {
+            background: linear-gradient(180deg, #f6f7fa 0%, #c3c8d4 100%);
+            border: none; border-radius: 25px; padding: 12px 25px;
+            font-family: 'Oswald', sans-serif; font-size: 1.2rem; font-weight: 700;
+            text-transform: uppercase; color: #43283b; cursor: pointer;
+            box-shadow: 0 5px 10px rgba(150, 90, 130, 0.35); transition: 0.2s;
+        }
+        .team-option:hover { background: linear-gradient(180deg, #ffe0ee 0%, #ffa6cf 100%); }
+        .team-option.selected {
+            background: linear-gradient(180deg, #ff9fcc 0%, #ff4fa0 100%);
+            color: #43283b; border: 2px solid #43283b;
+        }
+        .answer-options { margin: 20px 0; display: none; }
+        .answer-options label {
+            font-size: 1.4rem; color: #43283b; text-transform: uppercase; font-weight: 700;
+            display: block; margin-bottom: 15px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .option-btn {
+            background: rgba(255,255,255,0.8);
+            border: 2px solid #43283b;
+            border-radius: 15px;
+            padding: 15px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #43283b;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .option-btn:hover { background: #ffb3d4; transform: scale(1.05); }
+        .option-btn.selected {
+            background: #ff9fcc;
+            border: 3px solid #43283b;
+        }
+        .check-btn {
+            display: none;
+            margin: 20px auto 0;
+            background: linear-gradient(180deg, #ffc0dc 0%, #f0629f 100%);
+            border: none; border-radius: 30px; padding: 12px 35px;
+            font-family: 'Oswald', sans-serif; font-size: 1.3rem; font-weight: 700;
+            text-transform: uppercase; color: #43283b; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(150,90,130,0.35); transition: 0.2s;
+        }
+        .check-btn:hover { background: linear-gradient(180deg, #ffd1e5 0%, #f77db0 100%); transform: translateY(-2px); }
+        .result-notification {
+            font-size: 2rem; font-weight: 700; text-transform: uppercase;
+            padding: 15px 30px; border-radius: 20px; margin: 20px auto;
+            display: none; width: fit-content;
+        }
+        .result-notification.correct { background: #d9f5e6; color: #14532d; border: 2px solid #2f9e63; display: block; }
+        .result-notification.wrong { background: #ffc9d3; color: #7a0f2c; border: 2px solid #d1204f; display: block; }
+        .reveal-block { display: none; margin-top: 20px; }
+        .answer-text {
+            font-size: 1.6rem; font-weight: 700; color: #43283b;
+            background: rgba(255,255,255,0.7); padding: 15px 25px;
+            border-radius: 20px; display: inline-block; margin-bottom: 15px;
+        }
+        .hidden { display: none; }
+        .back-link {
+            display: inline-block; margin-top: 25px; color: #43283b; font-weight: 700;
+            text-transform: uppercase; text-decoration: none; font-size: 1.2rem;
+            border-bottom: 2px dashed #43283b; transition: 0.2s;
+        }
+        .back-link:hover { color: #ffffff; border-bottom-color: #ffffff; }
+        .question-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #43283b;
+            background: rgba(255,255,255,0.7);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+    
+
+        /* Единое розовое оформление экранов вопросов */
+        body {
+            background: linear-gradient(135deg, #fce7f1 0%, #ffc4de 48%, #f58bbd 100%) fixed !important;
+            color: #54243f;
+        }
+        .game-container, .voice-container {
+            background: rgba(255, 239, 247, 0.88) !important;
+            border: 2px solid rgba(255, 255, 255, 0.9) !important;
+            box-shadow: 0 20px 60px rgba(145, 54, 103, 0.24), inset 0 0 30px rgba(255, 255, 255, 0.55) !important;
+            backdrop-filter: blur(12px);
+        }
+        h1 {
+            color: #7a2853 !important;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.8) !important;
+        }
+        .question-text, .answer-text, .pause-message {
+            color: #54243f !important;
+            background: rgba(255, 255, 255, 0.88) !important;
+            border: 1px solid #f5a9cc;
+            box-shadow: 0 6px 18px rgba(168, 67, 117, 0.12);
+        }
+        .team-select label, .answer-check label, .team-option,
+        .option-btn, .back-link {
+            color: #54243f !important;
+        }
+        .team-option {
+            background: linear-gradient(180deg, #ffe4f0 0%, #f7a9ce 100%) !important;
+            border: 1px solid #e987b5 !important;
+            box-shadow: 0 5px 12px rgba(145, 54, 103, 0.18) !important;
+        }
+        .team-option:hover {
+            background: linear-gradient(180deg, #ffd5e8 0%, #ed86b6 100%) !important;
+        }
+        .team-option.selected {
+            background: linear-gradient(180deg, #ed86b6 0%, #c94f8c 100%) !important;
+            color: #ffffff !important;
+            border: 2px solid #a93c73 !important;
+        }
+        .option-btn {
+            background: #fff7fb !important;
+            border: 2px solid #e987b5 !important;
+        }
+        .option-btn:hover, .option-btn.selected {
+            background: #ffd5e8 !important;
+            border-color: #c94f8c !important;
+        }
+        .check-btn {
+            background: linear-gradient(180deg, #f7a9ce 0%, #d85d9b 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid #c94f8c !important;
+            box-shadow: 0 5px 15px rgba(145, 54, 103, 0.22) !important;
+        }
+        .check-btn:hover {
+            background: linear-gradient(180deg, #f9bbd9 0%, #cf4f91 100%) !important;
+        }
+        .result-notification.correct {
+            background: #f7c5dc !important;
+            color: #54243f !important;
+            border: 2px solid #d875a7 !important;
+        }
+        .result-notification.wrong {
+            background: #f4b4c9 !important;
+            color: #54243f !important;
+            border: 2px solid #cf6d91 !important;
+        }
+        .back-link { border-bottom-color: #d875a7 !important; }
+        .back-link:hover { color: #a93c73 !important; border-bottom-color: #a93c73 !important; }
+        .reveal-block img { border-color: #e987b5 !important; }
+        .video-block video { border-color: #d875a7 !important; }
+        audio { background: #f7c5dc !important; }
+</style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Моё прошлое | 200</h1>
+
+        <div class="question-text">Сколько лет Таисия прожила в Павлодаре?</div>
+
+        <!-- Выбор команды -->
+        <div class="team-select" id="teamSelect">
+            <label>Выберите команду:</label>
+            <div class="team-options" id="teamOptions"></div>
+        </div>
+
+        <!-- Варианты ответа (появляются после выбора команды) -->
+        <div class="answer-options" id="answerOptions">
+            <label>Выберите вариант ответа:</label>
+            <div class="options-grid" id="optionsGrid"></div>
+        </div>
+
+        <button class="check-btn" id="checkAnswerBtn">Подтвердить ответ</button>
+
+        <div id="resultNotification" class="result-notification"></div>
+
+        <div class="reveal-block" id="revealBlock">
+            <div class="answer-text" id="revealAnswerText"></div>
+        </div>
+
+        <a href="../../index.html" class="back-link">← Вернуться на игровое поле</a>
+    </div>
+
+    <script src="../../game-state.js"></script>
+    <script>
+        (function() {
+            // ========== НАСТРОЙКИ ==========
+            const QUESTION_ID = 'past200';
+            const CORRECT_POINTS = 200;
+            const WRONG_POINTS = -200;
+
+            // Варианты ответа (4 штуки)
+            const OPTIONS = [
+                "5 лет",
+                "7 лет",
+                "10 лет",
+                "15 лет"
+            ];
+            const CORRECT_OPTION_INDEX = 2; // номер правильного варианта (отсчёт с 0)
+            const LETTERS = ['А', 'Б', 'В', 'Г'];
+            // ===============================
+
+            const teams = loadTeams();
+            let selectedTeamId = null;
+            let selectedOptionIndex = null;
+
+            const teamOptionsDiv = document.getElementById('teamOptions');
+            const answerOptionsDiv = document.getElementById('answerOptions');
+            const optionsGrid = document.getElementById('optionsGrid');
+            const checkAnswerBtn = document.getElementById('checkAnswerBtn');
+            const teamSelectDiv = document.getElementById('teamSelect');
+            const revealBlock = document.getElementById('revealBlock');
+            const revealAnswerText = document.getElementById('revealAnswerText');
+            const resultNotification = document.getElementById('resultNotification');
+
+            function renderTeamButtons() {
+                teamOptionsDiv.innerHTML = '';
+                teams.forEach(team => {
+                    const btn = document.createElement('button');
+                    btn.className = 'team-option';
+                    btn.textContent = team.name;
+                    btn.dataset.teamId = team.id;
+                    btn.addEventListener('click', () => selectTeam(team.id, btn));
+                    teamOptionsDiv.appendChild(btn);
+                });
+            }
+
+            function renderOptions() {
+                optionsGrid.innerHTML = '';
+                OPTIONS.forEach((option, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = LETTERS[index] + '. ' + option;
+                    btn.dataset.optionIndex = index;
+                    btn.addEventListener('click', () => selectOption(index, btn));
+                    optionsGrid.appendChild(btn);
+                });
+            }
+
+            function selectTeam(teamId, buttonElement) {
+                document.querySelectorAll('.team-option').forEach(b => b.classList.remove('selected'));
+                buttonElement.classList.add('selected');
+                selectedTeamId = teamId;
+                answerOptionsDiv.style.display = 'block';
+                checkAnswerBtn.style.display = 'block';
+            }
+
+            function selectOption(index, buttonElement) {
+                document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                buttonElement.classList.add('selected');
+                selectedOptionIndex = index;
+            }
+
+            function checkAnswer() {
+                if (!selectedTeamId) {
+                    alert('Сначала выберите команду!');
+                    return;
+                }
+                if (selectedOptionIndex === null) {
+                    alert('Выберите вариант ответа!');
+                    return;
+                }
+
+                const isCorrect = selectedOptionIndex === CORRECT_OPTION_INDEX;
+                const pointsDelta = isCorrect ? CORRECT_POINTS : WRONG_POINTS;
+
+                updateTeamScore(selectedTeamId, pointsDelta);
+
+                const played = JSON.parse(localStorage.getItem('playedQuestions') || '[]');
+                if (!played.includes(QUESTION_ID)) {
+                    played.push(QUESTION_ID);
+                    localStorage.setItem('playedQuestions', JSON.stringify(played));
+                }
+
+                teamSelectDiv.classList.add('hidden');
+                answerOptionsDiv.style.display = 'none';
+                checkAnswerBtn.style.display = 'none';
+
+                resultNotification.style.display = 'block';
+                if (isCorrect) {
+                    resultNotification.textContent = `✅ Верно! +${CORRECT_POINTS}`;
+                    resultNotification.className = 'result-notification correct';
+                } else {
+                    resultNotification.textContent = `❌ Неверно! ${WRONG_POINTS}`;
+                    resultNotification.className = 'result-notification wrong';
+                }
+
+                setTimeout(() => {
+                    resultNotification.style.display = 'none';
+                    revealAnswerText.textContent = 'Правильный ответ: ' + LETTERS[CORRECT_OPTION_INDEX] + '. ' + OPTIONS[CORRECT_OPTION_INDEX];
+                    revealBlock.style.display = 'block';
+                }, 2000);
+            }
+
+            checkAnswerBtn.addEventListener('click', checkAnswer);
+            renderTeamButtons();
+            renderOptions();
+        })();
+    </script>
+</body>
+</html>

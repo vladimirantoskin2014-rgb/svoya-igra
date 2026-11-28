@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Голос. Дети | 500</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            padding: 20px; font-family: 'Oswald', sans-serif; color: #54243f;
+            background: linear-gradient(135deg, #fce7f1 0%, #ffc4de 48%, #f58bbd 100%) fixed;
+        }
+        .voice-container {
+            width: 100%; max-width: 650px; padding: 40px 30px; text-align: center;
+            border-radius: 36px; background: rgba(255,239,247,.9);
+            border: 2px solid rgba(255,255,255,.9);
+            box-shadow: 0 20px 60px rgba(145,54,103,.24), inset 0 0 30px rgba(255,255,255,.55);
+            backdrop-filter: blur(12px);
+        }
+        h1 { font-size: clamp(2rem, 7vw, 3.2rem); color: #7a2853; text-shadow: 2px 2px 0 rgba(255,255,255,.8); margin-bottom: 12px; letter-spacing: 2px; }
+        .points { display: inline-block; margin-bottom: 26px; padding: 5px 18px; border-radius: 20px; color: #fff; background: #c94f8c; font-size: 1.15rem; }
+        .audio-caption { font-size: 1.2rem; font-weight: 700; margin-bottom: 12px; }
+        audio { width: 100%; border-radius: 30px; background: #f7c5dc; }
+        .audio-hint { margin-top: 10px; font: 0.95rem Arial,sans-serif; color: #8b5572; }
+        .team-select { margin: 28px 0 20px; }
+        .team-select label, .answer-check label { display: block; margin-bottom: 15px; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; }
+        .team-options { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .team-option { padding: 12px 24px; border-radius: 25px; border: 1px solid #e987b5; background: linear-gradient(180deg,#ffe4f0 0%,#f7a9ce 100%); color: #54243f; font: 700 1.1rem 'Oswald',sans-serif; cursor: pointer; box-shadow: 0 5px 12px rgba(145,54,103,.18); transition: .2s; }
+        .team-option:hover { background: linear-gradient(180deg,#ffd5e8 0%,#ed86b6 100%); }
+        .team-option.selected { background: linear-gradient(180deg,#ed86b6 0%,#c94f8c 100%); color: #fff; border: 2px solid #a93c73; }
+        .answer-check { margin: 25px 0; }
+        .answer-check input { width: 90%; max-width: 420px; padding: 13px 20px; border: 2px solid #f0a6c8; border-radius: 30px; font: 1.05rem Arial,sans-serif; text-align: center; background: rgba(255,255,255,.9); outline: none; }
+        .answer-check input:focus { border-color: #c94f8c; }
+        .check-btn { display: block; margin: 18px auto 0; padding: 12px 35px; border: 1px solid #c94f8c; border-radius: 30px; background: linear-gradient(180deg,#f7a9ce 0%,#d85d9b 100%); color: white; font: 700 1.2rem 'Oswald',sans-serif; text-transform: uppercase; cursor: pointer; box-shadow: 0 5px 15px rgba(145,54,103,.22); }
+        .check-btn:hover { background: linear-gradient(180deg,#f9bbd9 0%,#cf4f91 100%); }
+        .result-notification { width: fit-content; margin: 20px auto; padding: 14px 25px; border-radius: 20px; font-size: 1.6rem; font-weight: 700; }
+        .result-notification.correct { background: #f7c5dc; color: #54243f; border: 2px solid #d875a7; }
+        .result-notification.wrong { background: #f4b4c9; color: #54243f; border: 2px solid #cf6d91; }
+        .reveal-block { display: none; margin-top: 22px; }
+        .answer-text { display: inline-block; padding: 14px 24px; border: 1px solid #f5a9cc; border-radius: 20px; background: rgba(255,255,255,.88); color: #54243f; font-size: 1.5rem; box-shadow: 0 6px 18px rgba(168,67,117,.12); }
+        .back-link { display: inline-block; margin-top: 28px; color: #54243f; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; text-decoration: none; border-bottom: 2px dashed #d875a7; }
+        .back-link:hover { color: #a93c73; border-bottom-color: #a93c73; }
+        .hidden { display: none !important; }
+        @media (max-width: 480px) { .voice-container { padding: 30px 18px; border-radius: 26px; } .team-option { padding: 10px 18px; } }
+    </style>
+</head>
+<body>
+    <main class="voice-container">
+        <h1>Голос. Дети</h1>
+        <div class="points">500 баллов</div>
+
+        <div class="audio-block" id="questionAudioBlock">
+            <div class="audio-caption">Послушайте голос и угадайте персонажа.</div>
+            <audio controls preload="none" id="questionAudio">
+                <source src="голоса/shrek.mp3" type="audio/mpeg">
+                Ваш браузер не поддерживает аудио.
+            </audio>
+        
+        </div>
+
+        <section class="team-select" id="teamSelect">
+            <label>Выберите команду:</label>
+            <div class="team-options" id="teamOptions"></div>
+        </section>
+
+        <section class="answer-check hidden" id="answerCheck">
+            <label>Ответ команды:</label>
+            <input type="text" id="teamAnswerInput" placeholder="Кто это?" autocomplete="off">
+            <button class="check-btn" id="checkAnswerBtn">Проверить</button>
+        </section>
+
+        <div id="resultNotification" class="result-notification hidden" aria-live="polite"></div>
+        <section class="reveal-block" id="revealBlock">
+            <div class="answer-text" id="revealAnswerText"></div>
+        </section>
+        <a href="../../index.html" class="back-link">← Вернуться на игровое поле</a>
+    </main>
+
+    <script src="../../game-state.js"></script>
+    <script>
+        (function() {
+            const QUESTION_ID = 'voice-500';
+            const CORRECT_POINTS = 500;
+            const WRONG_POINTS = -200;
+            const CORRECT_ANSWERS = [
+                'шрек',
+                'осел шрек',
+                'осел из шрека',
+                'осел',
+                'осёл',
+                'осёл шрек',
+                'осёл из шрека'
+            ];
+            const DISPLAY_ANSWER = 'Шрек';
+
+            const teams = loadTeams();
+            let selectedTeamId = null;
+            const teamOptionsDiv = document.getElementById('teamOptions');
+            const answerCheckDiv = document.getElementById('answerCheck');
+            const teamAnswerInput = document.getElementById('teamAnswerInput');
+            const checkAnswerBtn = document.getElementById('checkAnswerBtn');
+            const teamSelectDiv = document.getElementById('teamSelect');
+            const questionAudioBlock = document.getElementById('questionAudioBlock');
+            const questionAudio = document.getElementById('questionAudio');
+            const audioHint = document.getElementById('audioHint');
+            const revealBlock = document.getElementById('revealBlock');
+            const revealAnswerText = document.getElementById('revealAnswerText');
+            const resultNotification = document.getElementById('resultNotification');
+
+            questionAudio.addEventListener('error', () => {
+                audioHint.innerHTML = 'Аудиофайл пока не добавлен. Положи <b>shrek.mp3</b> в папку «голоса».';
+            });
+            questionAudio.addEventListener('canplay', () => { audioHint.textContent = 'Аудио готово к воспроизведению.'; });
+
+            function renderTeamButtons() {
+                teamOptionsDiv.innerHTML = '';
+                teams.forEach(team => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'team-option';
+                    btn.textContent = team.name;
+                    btn.addEventListener('click', () => selectTeam(team.id, btn));
+                    teamOptionsDiv.appendChild(btn);
+                });
+            }
+
+            function selectTeam(teamId, buttonElement) {
+                document.querySelectorAll('.team-option').forEach(b => b.classList.remove('selected'));
+                buttonElement.classList.add('selected');
+                selectedTeamId = teamId;
+                answerCheckDiv.classList.remove('hidden');
+                teamAnswerInput.value = '';
+                teamAnswerInput.focus();
+            }
+
+            function normalize(value) {
+                return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+            }
+
+            function checkAnswer() {
+                if (selectedTeamId === null) { alert('Сначала выберите команду!'); return; }
+                const userAnswer = teamAnswerInput.value.trim();
+                if (!userAnswer) { alert('Введите ответ команды!'); return; }
+
+                const normalizedUserAnswer = normalize(userAnswer);
+                const isCorrect = CORRECT_ANSWERS.some(answer => normalize(answer) === normalizedUserAnswer);
+                updateTeamScore(selectedTeamId, isCorrect ? CORRECT_POINTS : WRONG_POINTS);
+
+                const played = JSON.parse(localStorage.getItem('playedQuestions') || '[]');
+                if (!played.includes(QUESTION_ID)) {
+                    played.push(QUESTION_ID);
+                    localStorage.setItem('playedQuestions', JSON.stringify(played));
+                }
+
+                if (questionAudio) questionAudio.pause();
+                questionAudioBlock.classList.add('hidden');
+                teamSelectDiv.classList.add('hidden');
+                answerCheckDiv.classList.add('hidden');
+                resultNotification.className = 'result-notification ' + (isCorrect ? 'correct' : 'wrong');
+                resultNotification.textContent = isCorrect ? `✅ Верно! +${CORRECT_POINTS}` : `❌ Неверно! ${WRONG_POINTS}`;
+
+                setTimeout(() => {
+                    resultNotification.classList.add('hidden');
+                    revealAnswerText.textContent = `Правильный ответ: ${DISPLAY_ANSWER}`;
+                    revealBlock.style.display = 'block';
+                }, 1800);
+            }
+
+            checkAnswerBtn.addEventListener('click', checkAnswer);
+            teamAnswerInput.addEventListener('keydown', event => { if (event.key === 'Enter') checkAnswer(); });
+            renderTeamButtons();
+        })();
+    </script>
+</body>
+</html>
